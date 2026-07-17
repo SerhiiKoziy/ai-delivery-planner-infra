@@ -1,0 +1,53 @@
+# Build-validation workflow only.
+#
+# This checks that the docker-compose stack defined in this infra repo is
+# syntactically valid and that every service image in it actually builds,
+# using the sibling backend/frontend repos checked out side by side (mirroring
+# the local dev layout described in the README).
+#
+# This is deliberately NOT app-level lint/test/unit-test CI. Each app repo
+# (ai-delivery-planner-backend, AI-Planning-Assistant) owns its own CI
+# workflow for linting, unit tests, etc. This workflow only proves the three
+# repos still fit together and the containers build.
+name: CI (build validation)
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  build-validate:
+    runs-on: ubuntu-latest
+    steps:
+      # Checkout this repo (the infra repo itself) into ai-delivery-planner-infra/
+      - name: Checkout infra repo
+        uses: actions/checkout@v4
+        with:
+          path: ai-delivery-planner-infra
+
+      # NOTE: Replace YOUR_GH_USERNAME below with the actual GitHub org/user
+      # that owns these repos before this workflow will work.
+      - name: Checkout backend repo (sibling)
+        uses: actions/checkout@v4
+        with:
+          repository: YOUR_GH_USERNAME/ai-delivery-planner-backend
+          path: ai-delivery-planner-backend
+
+      # NOTE: Replace YOUR_GH_USERNAME below too. Repo name is
+      # ai-delivery-planner-frontend on GitHub but the local/checkout folder
+      # name stays AI-Planning-Assistant to match the compose build contexts.
+      - name: Checkout frontend repo (sibling)
+        uses: actions/checkout@v4
+        with:
+          repository: YOUR_GH_USERNAME/ai-delivery-planner-frontend
+          path: AI-Planning-Assistant
+
+      - name: Validate docker-compose config
+        working-directory: ai-delivery-planner-infra
+        run: docker compose config
+
+      - name: Build all service images
+        working-directory: ai-delivery-planner-infra
+        run: docker compose build
