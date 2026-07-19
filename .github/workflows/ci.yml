@@ -27,21 +27,16 @@ jobs:
         with:
           path: ai-delivery-planner-infra
 
-      # NOTE: Replace YOUR_GH_USERNAME below with the actual GitHub org/user
-      # that owns these repos before this workflow will work.
       - name: Checkout backend repo (sibling)
         uses: actions/checkout@v4
         with:
-          repository: YOUR_GH_USERNAME/ai-delivery-planner-backend
+          repository: SerhiiKoziy/ai-delivery-planner-backend
           path: ai-delivery-planner-backend
 
-      # NOTE: Replace YOUR_GH_USERNAME below too. Repo name is
-      # ai-delivery-planner-frontend on GitHub but the local/checkout folder
-      # name stays AI-Planning-Assistant to match the compose build contexts.
       - name: Checkout frontend repo (sibling)
         uses: actions/checkout@v4
         with:
-          repository: YOUR_GH_USERNAME/ai-delivery-planner-frontend
+          repository: SerhiiKoziy/AI-Planning-Assistant
           path: AI-Planning-Assistant
 
       - name: Validate docker-compose config
