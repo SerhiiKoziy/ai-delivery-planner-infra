@@ -39,6 +39,16 @@ jobs:
           repository: SerhiiKoziy/AI-Planning-Assistant
           path: AI-Planning-Assistant
 
+      # docker-compose.yml interpolates POSTGRES_* from infra/.env and
+      # references backend/.env via env_file — neither is committed (see
+      # each repo's .env.example), so `docker compose config`/`build` fail
+      # without them. CI only needs the stack to build, not real secrets,
+      # so the example files are enough here.
+      - name: Create .env files from examples
+        run: |
+          cp ai-delivery-planner-infra/.env.example ai-delivery-planner-infra/.env
+          cp ai-delivery-planner-backend/.env.example ai-delivery-planner-backend/.env
+
       - name: Validate docker-compose config
         working-directory: ai-delivery-planner-infra
         run: docker compose config
